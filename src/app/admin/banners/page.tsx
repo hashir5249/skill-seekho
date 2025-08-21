@@ -1,9 +1,11 @@
+
 "use client";
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
+import Image from "next/image";
 import { useAppContext } from "@/context/AppContext";
 import type { Banner } from "@/lib/types";
 import { Button } from "@/components/ui/button";
@@ -22,7 +24,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import {
   Form,
@@ -37,22 +38,29 @@ import { PlusCircle, Trash2, Edit } from "lucide-react";
 
 const bannerSchema = z.object({
   title: z.string().min(3, "Title is required."),
-  imageUrl: z.string().url("Must be a valid URL."),
+  imageUrl: z.any(),
   buttonText: z.string().min(1, "Button text is required."),
   buttonLink: z.string().min(1, "Button link is required."),
+}).refine(data => {
+    if (typeof data.imageUrl === 'string') return true;
+    return data.imageUrl instanceof File;
+}, {
+    message: "Image is required.",
+    path: ["imageUrl"],
 });
 
 export default function AdminBannersPage() {
   const { banners, addBanner, updateBanner, deleteBanner } = useAppContext();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingBanner, setEditingBanner] = useState<Banner | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof bannerSchema>>({
     resolver: zodResolver(bannerSchema),
     defaultValues: {
       title: "",
-      imageUrl: "https://placehold.co/1200x400.png",
+      imageUrl: undefined,
       buttonText: "",
       buttonLink: "/",
     },
@@ -62,26 +70,41 @@ export default function AdminBannersPage() {
     setEditingBanner(banner);
     if (banner) {
       form.reset(banner);
+      setImagePreview(banner.imageUrl);
     } else {
       form.reset({
         title: "",
-        imageUrl: "https://placehold.co/1200x400.png",
+        imageUrl: undefined,
         buttonText: "",
         buttonLink: "/",
       });
+      setImagePreview(null);
     }
     setIsDialogOpen(true);
   };
 
   const onSubmit = (values: z.infer<typeof bannerSchema>) => {
+    let imageUrl = editingBanner?.imageUrl ?? "";
+    if (values.imageUrl instanceof File) {
+        imageUrl = URL.createObjectURL(values.imageUrl);
+    }
+
     if (editingBanner) {
-      updateBanner({ ...editingBanner, ...values });
+      updateBanner({ ...editingBanner, ...values, imageUrl });
       toast({ title: "Banner Updated" });
     } else {
-      addBanner(values);
+      addBanner({ ...values, imageUrl });
       toast({ title: "Banner Added" });
     }
     setIsDialogOpen(false);
+  };
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      form.setValue("imageUrl", file);
+      setImagePreview(URL.createObjectURL(file));
+    }
   };
 
   return (
@@ -96,8 +119,9 @@ export default function AdminBannersPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {banners.map((banner) => (
           <Card key={banner.id} className="overflow-hidden">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={banner.imageUrl} alt={banner.title} className="w-full h-32 object-cover" />
+            <div className="relative w-full h-32">
+                <Image src={banner.imageUrl} alt={banner.title} fill className="object-cover" />
+            </div>
             <CardContent className="p-4">
               <h3 className="font-semibold truncate">{banner.title}</h3>
               <p className="text-sm text-muted-foreground truncate">
@@ -130,8 +154,19 @@ export default function AdminBannersPage() {
                     <FormItem><FormLabel>Title</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
                 )}/>
                 <FormField control={form.control} name="imageUrl" render={({ field }) => (
-                    <FormItem><FormLabel>Image URL</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                    <FormItem>
+                        <FormLabel>Banner Image</FormLabel>
+                        <FormControl>
+                            <Input type="file" accept="image/*" onChange={handleImageChange} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
                 )}/>
+                {imagePreview && (
+                    <div className="relative aspect-video w-full rounded-md overflow-hidden">
+                        <Image src={imagePreview} alt="Banner preview" fill className="object-cover" />
+                    </div>
+                )}
                 <FormField control={form.control} name="buttonText" render={({ field }) => (
                     <FormItem><FormLabel>Button Text</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
                 )}/>
