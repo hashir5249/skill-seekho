@@ -15,7 +15,11 @@ import { MessageSquareQuote, Headset } from "lucide-react";
 
 export default function HelpPage() {
     const handleContactClick = () => {
-        window.open(WHATSAPP_LINK, "_blank");
+        const message = encodeURIComponent(
+            "Hi, I want to ask some questions about Skills Seekho."
+        );
+        const whatsappUrl = `${WHATSAPP_LINK}?text=${message}`;
+        window.open(whatsappUrl, "_blank");
     }
 
   return (
