@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -10,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { WHATSAPP_LINK } from "@/lib/constants";
 import { faqs } from "@/lib/mock-data";
-import { MessageSquareQuestion, Headset } from "lucide-react";
+import { MessageSquareQuote, Headset } from "lucide-react";
 
 export default function HelpPage() {
     const handleContactClick = () => {
@@ -21,7 +22,7 @@ export default function HelpPage() {
     <div className="container mx-auto py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-12">
-            <MessageSquareQuestion className="mx-auto h-12 w-12 text-primary mb-4" />
+            <MessageSquareQuote className="mx-auto h-12 w-12 text-primary mb-4" />
           <h1 className="text-4xl font-bold">Help & Support</h1>
           <p className="text-muted-foreground mt-2">
             Find answers to common questions or get in touch with our support team.
