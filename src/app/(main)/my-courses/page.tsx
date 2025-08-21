@@ -30,7 +30,7 @@ export default function MyCoursesPage() {
       {myCourses.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
           {myCourses.map((course) => (
-            course && <CourseCard key={course.id} course={course} />
+            course && <CourseCard key={course.id} course={course} isPurchased={true} />
           ))}
         </div>
       ) : (
