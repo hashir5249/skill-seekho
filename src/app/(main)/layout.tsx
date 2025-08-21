@@ -1,4 +1,5 @@
 import { Header } from "@/components/layout/Header";
+import { Splash } from "@/components/shared/Splash";
 
 export default function MainLayout({
   children,
@@ -6,9 +7,12 @@ export default function MainLayout({
   children: React.ReactNode;
 }) {
   return (
+    <>
+    <Splash />
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-1">{children}</main>
     </div>
+    </>
   );
 }

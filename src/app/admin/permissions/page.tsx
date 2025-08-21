@@ -30,7 +30,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { UserCheck, UserX } from "lucide-react";
+import { UserCheck, UserX, Trash2 } from "lucide-react";
 
 const formSchema = z.object({
   email: z.string().email("Invalid email address."),
@@ -38,7 +38,7 @@ const formSchema = z.object({
 });
 
 export default function AdminPermissionsPage() {
-  const { courses, users, purchases, grantCourseAccess } = useAppContext();
+  const { courses, users, purchases, grantCourseAccess, revokeCourseAccess } = useAppContext();
   const [selectedCourseId, setSelectedCourseId] = useState<string>("");
   const { toast } = useToast();
 
@@ -70,6 +70,15 @@ export default function AdminPermissionsPage() {
     .map(p => users.find(u => u.id === p.userId))
     .filter(Boolean);
 
+  const handleRevokeAccess = (userId: string, courseId: string) => {
+    revokeCourseAccess(userId, courseId);
+    toast({
+        title: "Access Revoked",
+        description: "User access to the course has been revoked.",
+    });
+    // We need to trigger a re-render, changing the state will do that.
+    setSelectedCourseId(currentId => currentId);
+  }
 
   return (
     <div>
@@ -154,12 +163,22 @@ export default function AdminPermissionsPage() {
                         usersWithAccess.length > 0 ? (
                              <div className="space-y-2">
                                 {usersWithAccess.map(user => (
-                                    <div key={user!.id} className="flex items-center justify-between p-2 rounded-md border">
-                                        <div>
-                                            <p className="font-medium">{user!.name}</p>
-                                            <p className="text-sm text-muted-foreground">{user!.email}</p>
+                                    user && <div key={user.id} className="flex items-center justify-between p-2 rounded-md border">
+                                        <div className="flex items-center gap-2">
+                                            <UserCheck className="h-5 w-5 text-green-500" />
+                                            <div>
+                                                <p className="font-medium">{user.name}</p>
+                                                <p className="text-sm text-muted-foreground">{user.email}</p>
+                                            </div>
                                         </div>
-                                        <UserCheck className="h-5 w-5 text-green-500" />
+                                        <Button 
+                                            variant="destructive" 
+                                            size="icon" 
+                                            className="h-8 w-8"
+                                            onClick={() => handleRevokeAccess(user.id, selectedCourseId)}
+                                        >
+                                            <Trash2 className="h-4 w-4"/>
+                                        </Button>
                                     </div>
                                 ))}
                             </div>

@@ -53,7 +53,7 @@ export default function NewCoursePage() {
     const thumbnail = URL.createObjectURL(values.thumbnail);
     addCourse({ ...values, thumbnail });
     toast({ title: "Course Created", description: "The new course has been added successfully." });
-    router.push("/admin/courses");
+    router.push("/");
   }
 
   const handleThumbnailChange = (e: React.ChangeEvent<HTMLInputElement>) => {

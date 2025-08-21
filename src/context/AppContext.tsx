@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useState, useContext, ReactNode, useEffect } from 'react';
-import type { User, Course, Banner, Purchase } from '@/lib/types';
+import type { User, Course, Banner, Purchase, Lecture } from '@/lib/types';
 import { users as initialUsers, courses as initialCourses, banners as initialBanners, purchases as initialPurchases } from '@/lib/mock-data';
 import { ADMIN_EMAIL, ADMIN_PASSWORD } from '@/lib/constants';
 import { useRouter } from 'next/navigation';
@@ -17,6 +17,7 @@ interface AppContextType {
   signup: (name: string, email: string, pass: string) => boolean;
   updatePassword: (userId: string, newPass: string) => void;
   grantCourseAccess: (email: string, courseId: string) => { success: boolean, message: string };
+  revokeCourseAccess: (userId: string, courseId: string) => void;
   addCourse: (course: Omit<Course, 'id' | 'lectures'>) => void;
   updateCourse: (course: Course) => void;
   deleteCourse: (courseId: string) => void;
@@ -90,6 +91,10 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     return { success: true, message: 'Access granted successfully.' };
   };
 
+  const revokeCourseAccess = (userId: string, courseId: string) => {
+    setPurchases(prev => prev.filter(p => !(p.userId === userId && p.courseId === courseId)));
+  };
+
   const addCourse = (course: Omit<Course, 'id' | 'lectures'>) => {
     const newCourse: Course = { ...course, id: (courses.length + 1).toString(), lectures: [] };
     setCourses(prev => [...prev, newCourse]);
@@ -128,7 +133,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
 
   return (
-    <AppContext.Provider value={{ user, users, courses, banners, purchases, login, logout, signup, updatePassword, grantCourseAccess, addCourse, updateCourse, deleteCourse, addLecture, addBanner, updateBanner, deleteBanner }}>
+    <AppContext.Provider value={{ user, users, courses, banners, purchases, login, logout, signup, updatePassword, grantCourseAccess, revokeCourseAccess, addCourse, updateCourse, deleteCourse, addLecture, addBanner, updateBanner, deleteBanner }}>
       {children}
     </AppContext.Provider>
   );
