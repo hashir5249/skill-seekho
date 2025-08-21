@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -19,14 +20,22 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { categories } from "@/lib/mock-data";
 import { useToast } from "@/hooks/use-toast";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import Image from "next/image";
 
 const formSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters."),
   description: z.string().min(10, "Description must be at least 10 characters."),
   price: z.coerce.number().min(0, "Price must be a positive number."),
-  thumbnail: z.string().url("Must be a valid URL."),
+  thumbnail: z.any(),
   category: z.string().min(1, "Category is required."),
+}).refine(data => {
+    if(typeof data.thumbnail === 'string' && data.thumbnail.startsWith('blob:')) return true;
+    if(typeof data.thumbnail === 'string' && data.thumbnail.startsWith('https://placehold.co')) return true;
+    return data.thumbnail instanceof File;
+}, {
+    message: "Thumbnail is required.",
+    path: ["thumbnail"],
 });
 
 export default function EditCoursePage() {
@@ -35,8 +44,8 @@ export default function EditCoursePage() {
   const { courses, updateCourse } = useAppContext();
   const { toast } = useToast();
   const courseId = params.id as string;
-  
   const course = courses.find(c => c.id === courseId);
+  const [thumbnailPreview, setThumbnailPreview] = useState<string | null>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -44,14 +53,21 @@ export default function EditCoursePage() {
       title: "",
       description: "",
       price: 0,
-      thumbnail: "",
+      thumbnail: undefined,
       category: "",
     },
   });
 
   useEffect(() => {
     if (course) {
-      form.reset(course);
+      form.reset({
+        title: course.title,
+        description: course.description,
+        price: course.price,
+        category: course.category,
+        thumbnail: course.thumbnail,
+      });
+      setThumbnailPreview(course.thumbnail);
     }
   }, [course, form]);
   
@@ -60,10 +76,23 @@ export default function EditCoursePage() {
   }
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    updateCourse({ ...course, ...values });
+    let thumbnail = course!.thumbnail;
+    if (values.thumbnail instanceof File) {
+        thumbnail = URL.createObjectURL(values.thumbnail);
+    }
+    updateCourse({ ...course!, ...values, thumbnail });
     toast({ title: "Course Updated", description: "The course has been updated successfully." });
     router.push("/admin/courses");
   }
+
+  const handleThumbnailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      form.setValue("thumbnail", file);
+      setThumbnailPreview(URL.createObjectURL(file));
+    }
+  };
+
 
   return (
     <div>
@@ -130,19 +159,24 @@ export default function EditCoursePage() {
                 </FormItem>
               )}
             />
-            <FormField
-              control={form.control}
-              name="thumbnail"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Thumbnail URL</FormLabel>
-                  <FormControl>
-                    <Input {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+             <FormField
+                control={form.control}
+                name="thumbnail"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Thumbnail</FormLabel>
+                    <FormControl>
+                      <Input type="file" accept="image/*" onChange={handleThumbnailChange} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            {thumbnailPreview && (
+                <div className="relative aspect-video w-48 rounded-md overflow-hidden">
+                    <Image src={thumbnailPreview} alt="Thumbnail preview" fill className="object-cover" />
+                </div>
+            )}
             <div className="flex gap-2">
               <Button type="submit">Save Changes</Button>
               <Button variant="outline" onClick={() => router.back()}>Cancel</Button>

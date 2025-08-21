@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -23,11 +24,12 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, PlayCircle, PlusCircle, Trash2 } from "lucide-react";
+import { ArrowLeft, PlayCircle, PlusCircle, Trash2, Film } from "lucide-react";
+import { useState } from "react";
 
 const lectureFormSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters."),
-  videoUrl: z.string().url("Must be a valid YouTube embed URL."),
+  video: z.any().refine((file) => file instanceof File, "Video is required."),
 });
 
 export default function ManageClassesPage() {
@@ -37,12 +39,13 @@ export default function ManageClassesPage() {
   const { toast } = useToast();
   const courseId = params.id as string;
   const course = courses.find((c) => c.id === courseId);
+  const [videoFileName, setVideoFileName] = useState<string | null>(null);
 
   const form = useForm<z.infer<typeof lectureFormSchema>>({
     resolver: zodResolver(lectureFormSchema),
     defaultValues: {
       title: "",
-      videoUrl: "",
+      video: undefined,
     },
   });
 
@@ -51,13 +54,23 @@ export default function ManageClassesPage() {
   }
 
   function onSubmit(values: z.infer<typeof lectureFormSchema>) {
-    addLecture(courseId, values);
+    const videoUrl = URL.createObjectURL(values.video);
+    addLecture(courseId, { title: values.title, videoUrl });
     toast({
       title: "Lecture Added",
       description: "The new lecture has been added to the course.",
     });
     form.reset();
+    setVideoFileName(null);
   }
+
+  const handleVideoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      form.setValue("video", file);
+      setVideoFileName(file.name);
+    }
+  };
 
   return (
     <div>
@@ -92,17 +105,23 @@ export default function ManageClassesPage() {
                   />
                   <FormField
                     control={form.control}
-                    name="videoUrl"
+                    name="video"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Video Embed URL</FormLabel>
+                        <FormLabel>Lecture Video</FormLabel>
                         <FormControl>
-                          <Input placeholder="https://www.youtube.com/embed/..." {...field} />
+                          <Input type="file" accept="video/*" onChange={handleVideoChange} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
+                  {videoFileName && (
+                    <div className="text-sm text-muted-foreground flex items-center gap-2">
+                        <Film className="h-4 w-4" />
+                        <span>{videoFileName}</span>
+                    </div>
+                  )}
                   <Button type="submit">Add Lecture</Button>
                 </form>
               </Form>
