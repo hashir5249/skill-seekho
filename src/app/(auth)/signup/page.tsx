@@ -25,7 +25,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { useAppContext } from "@/context/AppContext";
-import { BookOpenCheck } from "lucide-react";
+import Image from "next/image";
 
 const formSchema = z.object({
   name: z.string().min(2, { message: "Name must be at least 2 characters." }),
@@ -68,7 +68,7 @@ export default function SignupPage() {
     <Card className="w-full max-w-sm">
       <CardHeader className="text-center">
         <div className="flex justify-center items-center gap-2 mb-2">
-          <BookOpenCheck className="h-8 w-8 text-primary" />
+           <Image src="https://storage.googleapis.com/project-os-prod/images/c5c0b1f1-331b-4f9e-9b93-455b1f8d2b27.jpeg" alt="Skills Seekho Logo" width={32} height={32} className="rounded-sm" />
           <CardTitle className="text-2xl">Skills Seekho</CardTitle>
         </div>
         <CardDescription>Create an account to start learning</CardDescription>

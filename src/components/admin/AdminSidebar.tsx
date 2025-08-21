@@ -8,11 +8,11 @@ import {
   Image as ImageIcon,
   Users,
   LogOut,
-  BookOpenCheck
 } from "lucide-react";
 import { useAppContext } from "@/context/AppContext";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import Image from "next/image";
 
 const adminNavLinks = [
   { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -29,7 +29,7 @@ export function AdminSidebar() {
     <aside className="w-64 flex-shrink-0 bg-card border-r flex flex-col">
       <div className="h-16 border-b flex items-center px-6">
         <Link href="/" className="flex items-center gap-2">
-            <BookOpenCheck className="h-6 w-6 text-primary" />
+            <Image src="https://storage.googleapis.com/project-os-prod/images/c5c0b1f1-331b-4f9e-9b93-455b1f8d2b27.jpeg" alt="Skills Seekho Logo" width={24} height={24} className="rounded-sm" />
             <span className="font-bold text-lg">Skills Seekho</span>
         </Link>
       </div>

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
 import { useAppContext } from "@/context/AppContext";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -41,7 +42,8 @@ export function MobileMenu() {
       <SheetContent side="right" className="w-[300px] sm:w-[400px] p-0">
         <SheetHeader className="flex flex-row items-center justify-between p-4 border-b">
            <SheetTitle asChild>
-             <Link href="/" className="font-bold" onClick={() => setIsOpen(false)}>
+             <Link href="/" className="font-bold flex items-center gap-2" onClick={() => setIsOpen(false)}>
+                <Image src="https://storage.googleapis.com/project-os-prod/images/c5c0b1f1-331b-4f9e-9b93-455b1f8d2b27.jpeg" alt="Skills Seekho Logo" width={20} height={20} className="rounded-sm" />
                 Skills Seekho
               </Link>
            </SheetTitle>
